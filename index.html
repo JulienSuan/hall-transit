@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#262622">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Explore le hall Transit en 3D. Marche de la baie vitrée au bureau d’accueil et franchis le tourniquet.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23282925'/%3E%3Cpath d='M13 18H51M32 18V49' stroke='%23f5d6a5' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://juliensuan.github.io/hall-transit/">
+<meta property="og:url" content="https://juliensuan.github.io/hall-transit/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Transit — Visite 3D du hall">
+<meta property="og:description" content="Promène-toi dans le hall, explore le salon et passe le tourniquet. Sur ordinateur ou sur mobile.">
+<meta property="og:image" content="https://juliensuan.github.io/hall-transit/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hall Transit, salon et comptoir en noyer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Transit — Visite 3D du hall">
+<meta name="twitter:image" content="https://juliensuan.github.io/hall-transit/apercu.jpg">
+<title>Transit — Visite 3D du hall</title>
+<style>
+:root{color-scheme:dark;--white:#faf9f5;--glass:rgba(28,29,27,.77);--line:rgba(255,255,255,.17);--accent:#f5d6a5;--gutter:clamp(14px,2.1vw,30px);--top:max(var(--gutter),env(safe-area-inset-top));--bottom:max(var(--gutter),env(safe-area-inset-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#151613;color:var(--white);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;user-select:none;overscroll-behavior:none}
+body{touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+#view,#cover{position:fixed;inset:0;width:100%;height:100%}
+#view{display:block;cursor:grab;outline:0;touch-action:none}
+#view:active{cursor:grabbing}
+#cover{pointer-events:none;overflow:hidden;transition:opacity .32s;background:#393932}
+#cover img{display:block;width:100%;height:100%;object-fit:cover;opacity:.76}
+#loading{position:absolute;left:50%;bottom:calc(var(--bottom) + 10px);transform:translateX(-50%);min-width:216px;text-align:center;padding:15px 20px;font-size:13px;border-radius:13px}
+#track{height:2px;margin-top:8px;background:var(--line);overflow:hidden}
+#bar{width:100%;height:100%;background:var(--accent);transform-origin:0;transform:scaleX(.04);transition:transform .28s}
+.ready #cover{opacity:0}
+.glass{background:var(--glass);box-shadow:0 3px 16px #100c081b,inset 0 0 0 1px var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#hud{visibility:hidden;transition:opacity .2s}
+.ready #hud{visibility:visible}
+.locked #hud{opacity:0;pointer-events:none}
+#mapButton,#tools{position:fixed;top:var(--top);height:44px;border-radius:13px;gap:0;display:flex;align-items:center}
+#mapButton{left:max(var(--gutter),env(safe-area-inset-left));padding:0 14px;gap:10px;font-size:14px;letter-spacing:.01em;font-weight:550}
+#mapButton .arrow{width:13px;height:13px;color:#d4d2cc;margin:2px 0 0 1px}
+#tools{right:max(var(--gutter),env(safe-area-inset-right));padding:3px}
+#tools button,.close{width:39px;height:38px;border-radius:10px;transition:background .15s}
+button:hover,.entry:hover{background-color:#ffffff20}
+#mapButton:hover{background-color:rgba(28,29,27,.88)}
+.div{width:1px;height:16px;background:var(--line);margin:0 2px}
+#hint{display:flex;position:fixed;align-items:center;gap:14px;left:50%;bottom:var(--bottom);transform:translateX(-50%);padding:11px 15px;border-radius:14px;white-space:nowrap;pointer-events:none;font-size:13px;font-weight:500;transition:opacity .22s}
+#hint .icon{width:18px;height:18px}
+.instruction,.keys{display:inline-flex;align-items:center;gap:8px}
+.keys{gap:3px}
+kbd{display:inline-block;font:600 11px/21px "Segoe UI",sans-serif;text-align:center;border-radius:5px;min-width:21px;height:22px;padding:0 5px;background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff38,inset 0 -2px 0 #ffffff17}
+.exploring #hint,.exploring #touchHint{opacity:0}
+#notice{display:block;position:fixed;bottom:calc(var(--bottom) + 54px);left:50%;transform:translateX(-50%);font-size:13px;text-align:center;background:#191a19d9;border:1px solid var(--line);padding:10px 15px;border-radius:10px;pointer-events:none}
+.touch #notice{bottom:calc(var(--bottom) + 140px)}
+#linkDialog{width:412px}
+#linkText{width:100%;padding:11px 9px;border-radius:9px;font-size:15px;color:#faf9f5;background:#ffffff0b;border:1px solid var(--line);user-select:text}
+#copyLink{background:var(--accent);color:#322718;padding:10px 14px;border-radius:10px;margin-top:12px;font-size:14px;font-weight:600}
+#stick{position:fixed;display:none;width:110px;height:110px;left:max(24px,env(safe-area-inset-left));bottom:calc(var(--bottom) + 12px);touch-action:none;background:#191a182b;border:1px solid #fff9;border-radius:100%;box-shadow:0 1px 5px #0001,inset 0 1px 8px #0001;align-items:center;justify-content:center}
+#stick:before,#stick:after{content:"";position:absolute;background:#fff5;height:1px;width:86px}
+#stick:after{transform:rotate(90deg)}
+#knob{position:relative;z-index:2;width:44px;height:44px;border-radius:50%;background:#faf9f5de;box-shadow:0 3px 12px #0003,0 0 0 4px #20201d30}
+#touchHint{position:fixed;display:none;right:var(--gutter);bottom:calc(var(--bottom) + 10px);width:156px;line-height:1.5;text-align:center;font-size:12px;padding:9px 13px;border-radius:11px;pointer-events:none;transition:opacity .22s}
+.touch #stick{display:flex}
+.touch #hint{display:none}
+.touch #touchHint{display:block}
+dialog{max-width:calc(100vw - 28px);max-height:calc(100dvh - 28px);margin:auto;color:var(--white);background:rgba(32,33,30,.97);box-shadow:0 12px 70px #08070354;border:1px solid #ffffff20;border-radius:20px;padding:22px 24px;overscroll-behavior:contain;touch-action:pan-y}
+.touch .forMouse,.forTouch{display:none}
+.touch .forTouch{display:flex}
+dialog::backdrop{background:#1214104a;backdrop-filter:blur(4px)}
+.dialogHeader{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:30px}
+.dialogHeader h2{font-size:21px;font-weight:600;letter-spacing:-.03em;margin:0}
+.close{width:32px;height:32px;margin-right:-6px;background:#ffffff0b}
+#help{width:424px}
+dl{margin:0}
+dl>div{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #ffffff15;min-height:44px;padding:9px 0;font-size:14px}
+dt{flex:none}
+dd{margin:0;text-align:right;font-size:13px;color:#e3e1da}
+dd kbd{color:#fff;margin:1px}
+.fine{font-size:13px;color:#c5c6bf;line-height:1.6;margin:13px 0 0}
+#plan{width:490px}
+.layout{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:19px}
+#floor{width:100%;height:auto;max-height:56vh;display:block;background:#ffffff06;border-radius:12px;overflow:visible}
+.entry{padding:10px 8px;margin:2px 0;justify-content:flex-start;gap:10px;font-size:14px;width:100%;text-align:left;border-radius:9px}
+.entry .no{font-variant-numeric:tabular-nums;font-size:11px;color:#ffda9d;width:20px;height:20px;display:grid;place-items:center;flex-shrink:0;border:1px solid #ffda9d88;border-radius:50%}
+.entry.active{background:#ffffff0f;color:var(--accent)}
+.entry.active .no{background:var(--accent);color:#322718}
+.pin{cursor:pointer;outline:none}
+.pin circle{fill:#373933;stroke:#ebd5ae;stroke-width:.025}
+.pin text{fill:#ffe6bb;font:600 .35px "Segoe UI",sans-serif;text-anchor:middle;dominant-baseline:central}
+.pin:hover circle,.pin:focus-visible circle{stroke-width:.08}
+#floor .room{stroke:#d9d8d1;stroke-width:.068;fill:#d9d8d108}
+#floor .furniture{fill:#d9d8d145;stroke:#e2e0d9a8;stroke-width:.026}
+#error{position:fixed;bottom:calc(var(--bottom) + 8px);left:50%;transform:translateX(-50%);max-width:94vw;width:390px;padding:17px 21px;border-radius:16px;font-size:14px;text-align:center}
+#error p{line-height:1.5}
+#again{background:#f6ead7;color:#262720;border-radius:9px;padding:9px 17px;font-weight:600}
+@media (max-width:560px){
+  #mapButton{font-size:13px;gap:7px;max-width:calc(100vw - 190px);padding:0 11px}
+  #location{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tools button{width:36px}
+  dialog{padding:15px 16px}
+  #plan .layout{gap:10px;grid-template-columns:1fr 1fr}
+  .entry{padding:9px 5px;font-size:13px;gap:6px}
+  #hint{font-size:12px;gap:8px;padding:10px}
+  .instruction{gap:5px}
+  #hint .keys{gap:2px}
+  #hint kbd{min-width:17px;padding:0 3px}
+  #hint .long{display:none}
+  dl>div{font-size:13px;gap:7px}
+  dd{font-size:12px}
+}
+@media (max-width:344px){#tools button{width:34px}#mapButton{gap:5px;padding:0 7px}#mapButton .arrow{display:none}}
+@media (max-height:475px){
+  #stick{width:97px;height:97px;bottom:14px}
+  #plan{width:455px;padding:11px 18px}
+  #floor{max-height:60dvh}
+  #plan .dialogHeader{margin-bottom:5px}
+  .entry{padding:5px 8px}
+  #plan .fine{margin:3px 0 0}
+  #hint{bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+ <symbol id="map-icon" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></symbol>
+ <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3.3 11a8.6 8.6 0 1 1 2.4 7M3.3 4.7V11h6.2"/></symbol>
+ <symbol id="help-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.3 9.1a2.78 2.78 0 1 1 4.5 2.19c-1.08.87-1.8 1.14-1.8 2.28M12 17v.02" stroke-width="2"/></symbol>
+ <symbol id="share-icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.7"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="19" r="2.7"/><path d="m8.4 10.6 7.2-4.2m-7.2 7 7.2 4.2"/></symbol>
+ <symbol id="expand-icon" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+ <symbol id="reduce-icon" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+ <symbol id="close-icon" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+ <symbol id="mouse-icon" viewBox="0 0 24 24"><rect x="5.25" y="2" width="13.5" height="20" rx="6.75"/><path d="M12 6v3"/></symbol>
+</svg>
+<canvas id="view" tabindex="0" aria-label="Visite 3D du hall Transit. Z Q S D pour marcher, glisser pour orienter le regard. H pour les commandes."></canvas>
+<div id="cover">
+ <img src="hall.webp" fetchpriority="high" alt="Hall d’accueil Transit, fauteuils à gauche et bureau à droite">
+ <noscript><style>#loading{display:none}</style><p class="glass" style="position:absolute;bottom:3%;left:5%;right:5%;padding:14px;text-align:center">Active JavaScript pour visiter le hall en 3D.</p></noscript>
+ <div id="loading" class="glass" role="status">Préparation de la visite<div id="track"><div id="bar"></div></div></div>
+</div>
+<main id="hud">
+ <button class="glass" id="mapButton" title="Plan du hall (M)" aria-label="Ouvrir le plan du hall" aria-haspopup="dialog">
+   <svg class="icon"><use href="#map-icon"/></svg><span id="location">Entrée</span>
+   <svg class="icon arrow" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg>
+ </button>
+ <div id="tools" class="glass" role="group" aria-label="Outils de visite">
+  <button id="reset" title="Revenir à l’entrée (R)" aria-label="Revenir à l’entrée"><svg class="icon"><use href="#reset-icon"/></svg></button>
+  <button id="helpButton" title="Commandes (H)" aria-label="Afficher les commandes" aria-haspopup="dialog"><svg class="icon"><use href="#help-icon"/></svg></button>
+  <button id="share" title="Partager la visite" aria-label="Partager la visite" hidden><svg class="icon"><use href="#share-icon"/></svg></button>
+  <div class="div" id="fullDiv"></div>
+  <button id="full" title="Plein écran (F)" aria-label="Plein écran"><svg class="icon"><use id="fullIcon" href="#expand-icon"/></svg></button>
+ </div>
+ <div class="glass" id="hint">
+  <span class="instruction"><span class="keys"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></span> Marcher</span>
+  <span class="div"></span>
+  <span class="instruction"><svg class="icon"><use href="#mouse-icon"/></svg><span>Glisser<span class="long"> pour regarder</span></span></span>
+ </div>
+ <div id="stick" role="group" aria-label="Joystick pour marcher"><div id="knob"></div></div>
+ <div id="touchHint" class="glass">Glisse le doigt ici pour regarder autour de toi</div>
+</main>
+<div id="notice" role="status" hidden></div>
+<dialog id="help" aria-labelledby="helpTitle">
+ <div class="dialogHeader"><h2 id="helpTitle">Commandes</h2><button class="close" aria-label="Fermer"><svg class="icon"><use href="#close-icon"/></svg></button></div>
+ <dl class="forMouse">
+   <div><dt>Marcher</dt><dd><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+   <div><dt>Regarder autour</dt><dd>Cliquer et glisser</dd></div>
+   <div id="mouseCapture"><dt>Suivre la souris</dt><dd>Clic dans la salle · <kbd>Échap</kbd> pour sortir</dd></div>
+   <div><dt>Avancer, reculer</dt><dd><kbd>↑</kbd><kbd>↓</kbd> ou molette</dd></div>
+   <div><dt>Tourner</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div>
+   <div><dt>Accélérer</dt><dd>Maintenir <kbd>Maj</kbd></dd></div>
+   <div><dt>Plan du hall</dt><dd><kbd>M</kbd></dd></div>
+   <div><dt>Retour à l’entrée</dt><dd><kbd>R</kbd></dd></div>
+ </dl>
+ <dl class="forTouch" style="flex-direction:column">
+   <div><dt>Marcher</dt><dd>Déplace le joystick à gauche.</dd></div>
+   <div><dt>Regarder autour</dt><dd>Glisse le doigt sur la salle.</dd></div>
+   <div><dt>Changer de lieu</dt><dd>Ouvre le plan en haut à gauche.</dd></div>
+   <div><dt>Revenir à l’entrée</dt><dd>Utilise la flèche circulaire.</dd></div>
+ </dl>
+ <p class="fine">Le tourniquet pivote quand tu passes au centre, dans les deux sens.</p>
+</dialog>
+<dialog id="linkDialog" aria-labelledby="shareTitle">
+ <div class="dialogHeader"><h2 id="shareTitle">Partager la visite</h2><button class="close" aria-label="Fermer"><svg class="icon"><use href="#close-icon"/></svg></button></div>
+ <input id="linkText" readonly aria-label="Lien de la visite">
+ <button id="copyLink">Copier le lien</button>
+</dialog>
+<dialog id="plan" aria-labelledby="planTitle">
+ <div class="dialogHeader"><h2 id="planTitle">Plan du hall</h2><button class="close" aria-label="Fermer"><svg class="icon"><use href="#close-icon"/></svg></button></div>
+ <div class="layout">
+  <svg id="floor" viewBox="-4.51 -11.72 9.52 13.65" aria-label="Plan de la visite" role="img">
+   <g transform="scale(1 -1)">
+    <path class="room" d="M-3.91-1.33H4.41V8.02H1.42V11.11H-1.42V8.02H-3.91Z"/>
+    <path stroke="#bce3ed" stroke-width=".08" d="M-3.91 -1.28V8"/>
+    <path stroke="#eee9dc44" stroke-width=".03" d="M-3.91 3.55H4.41M-1.35 -1.17H1.35M-.95 10.96H.95"/>
+    <g class="furniture">
+     <rect x="-3.35" y="4.42" width=".65" height="1.7" rx=".08"/>
+     <rect x="-2.33" y="4.55" width=".55" height="1.12" rx=".04"/>
+     <rect x="-1.44" y="4.42" width=".64" height=".64" rx=".08"/>
+     <rect x="-1.44" y="5.25" width=".64" height=".64" rx=".08"/>
+     <rect x="1.9" y="7.54" width="2.21" height=".39"/>
+     <circle cx="-3.26" cy="7.32" r=".27"/>
+     <circle cx="3.09" cy="4.57" r=".31"/>
+     <path d="M1.54 3.91H2.31V4.93H3.94V5.75H1.54Z"/>
+     <path d="M-1.39 8.04h.89v-.28h.24v.42h-.24v-.08h-.89ZM1.39 8.04H.5v-.28H.26v.42H.5v-.08h.89Z"/>
+    </g>
+   </g>
+   <g id="pins"></g>
+   <g id="cursor" pointer-events="none">
+    <path fill="#a5dfea60" d="M0 0-.63-.92A1.12 1.12 0 0 1 .63-.92Z"/>
+    <circle r=".13" fill="#9fe8fb" stroke="#1b3640" stroke-width=".045"/>
+   </g>
+  </svg>
+  <div id="destinations"></div>
+ </div>
+ <p class="fine">Choisis un emplacement pour t’y rendre. Le point bleu indique ta position.</p>
+</dialog>
+<section class="glass" id="error" hidden>
+ <strong>La visite 3D n’a pas pu démarrer.</strong>
+ <p id="reason">Ouvre ce fichier avec une version récente de Chrome, Edge ou Firefox et vérifie que l’accélération graphique est activée.</p>
+ <button id="again">Réessayer</button>
+</section>
+<script>
+"use strict";
+const HEADER={"count":501303,"indices":1367628,"materials":[{"k":"rive","r":0.4099999964237213,"mt":0.4000000059604645,"c":[0.13286831974983215,0.12743768095970154,0.11443537473678589],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":0,"count":288},{"k":"dalle","r":0.8899999856948853,"mt":0.0,"c":[1.0,0.985,0.94],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.23000000417232513,"map":"Acoustique","bump":"Acoustique","offset":288,"count":27852},{"k":"cache","r":0.6299999952316284,"mt":0.3199999928474426,"c":[0.28744083642959595,0.2746773064136505,0.2345505803823471],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":28140,"count":4560},{"k":"jointNoir","r":0.7900000214576721,"mt":0.0,"c":[0.01850022003054619,0.016807375475764275,0.013702083379030228],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":32700,"count":6228},{"k":"joint","r":0.8600000143051147,"mt":0.0,"c":[0.2622506618499756,0.25015828013420105,0.20863686501979828],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":38928,"count":72},{"k":"moq0","r":0.9200000166893005,"mt":0.0,"c":[1,1,1],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.23000000417232513,"map":"Boucle","bump":"Boucle relief","offset":39000,"count":720},{"k":"moq1","r":0.9200000166893005,"mt":0.0,"c":[0.956,0.972,0.96],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.23000000417232513,"map":"Boucle","bump":"Boucle relief","offset":39720,"count":1548},{"k":"moq2","r":0.9200000166893005,"mt":0.0,"c":[1.145,1.05,1.0],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.23000000417232513,"map":"Boucle","bump":"Boucle relief","offset":41268,"count":648},{"k":"moq3","r":0.9200000166893005,"mt":0.0,"c":[0.93,0.944,0.937],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.23000000417232513,"map":"Boucle","bump":"Boucle relief","offset":41916,"count":396},{"k":"moq4","r":0.9200000166893005,"mt":0.0,"c":[0.978,1.052,1.023],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.23000000417232513,"map":"Boucle","bump":"Boucle relief","offset":42312,"count":504},{"k":"moq5","r":0.9200000166893005,"mt":0.0,"c":[1.091,1.018,1.035],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.23000000417232513,"map":"Boucle","bump":"Boucle relief","offset":42816,"count":504},{"k":"mur","r":0.7799999713897705,"mt":0.0,"c":[0.715693473815918,0.6938717365264893,0.6172065734863281],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.3100000023841858,"bump":"Enduit","offset":43320,"count":468},{"k":"sas","r":0.7799999713897705,"mt":0.0,"c":[0.637596845626831,0.6104955673217773,0.520995557308197],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"bump":"Enduit","offset":43788,"count":252},{"k":"calcaire","r":0.3100000023841858,"mt":0.0,"c":[1,1,1],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.41999998688697815,"map":"Calcaire","bump":"Enduit","offset":44040,"count":2880},{"k":"pilier","r":0.5799999833106995,"mt":0.0,"c":[0.88,0.88,0.88],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Calcaire","bump":"Beton","offset":46920,"count":2376},{"k":"plinthe","r":0.4300000071525574,"mt":0.5699999928474426,"c":[0.16826939582824707,0.15896083414554596,0.13563333451747894],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":49296,"count":528},{"k":"oss","r":0.5600000023841858,"mt":0.18000000715255737,"c":[0.4564110338687897,0.43965718150138855,0.38642942905426025],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":49824,"count":13320},{"k":"chant","r":0.38999998569488525,"mt":0.0,"c":[0.11697066575288773,0.040915198624134064,0.015208514407277107],"em":[0.0,0.0,0.0],"coat":0.1899999976158142,"spec":0.5,"offset":63144,"count":336},{"k":"feutre","r":0.8700000047683716,"mt":0.0,"c":[0.016807375475764275,0.012983032502233982,0.009721217676997185],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":63480,"count":36},{"k":"noyer","r":0.41999998688697815,"mt":0.0,"c":[0.646,0.724,0.786],"em":[0.0,0.0,0.0],"coat":0.07699999958276749,"spec":0.5,"map":"Noyer","bump":"Noyer relief","offset":63516,"count":1896},{"k":"bois","r":0.36000001430511475,"mt":0.0,"c":[0.75,0.775,0.855],"em":[0.0,0.0,0.0],"coat":0.18000000715255737,"spec":0.5,"map":"Noyer","bump":"Noyer relief","offset":65412,"count":3516},{"k":"lame0","r":0.5099999904632568,"mt":0.0,"c":[0.73,0.79,0.9],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Noyer","bump":"Noyer relief","offset":68928,"count":1584},{"k":"lame1","r":0.5099999904632568,"mt":0.0,"c":[0.5985999999999999,0.6478,0.738],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Noyer","bump":"Noyer relief","offset":70512,"count":660},{"k":"lame2","r":0.5099999904632568,"mt":0.0,"c":[0.8613999999999999,0.9322,1.062],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Noyer","bump":"Noyer relief","offset":71172,"count":660},{"k":"lame3","r":0.5099999904632568,"mt":0.0,"c":[0.6716,0.7268000000000001,0.8280000000000001],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Noyer","bump":"Noyer relief","offset":71832,"count":264},{"k":"lame4","r":0.5099999904632568,"mt":0.0,"c":[0.7738,0.8374,0.9540000000000001],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Noyer","bump":"Noyer relief","offset":72096,"count":1584},{"k":"lame5","r":0.5099999904632568,"mt":0.0,"c":[0.9344,1.0112,1.1520000000000001],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Noyer","bump":"Noyer relief","offset":73680,"count":264},{"k":"canon","r":0.3199999928474426,"mt":0.8100000023841858,"c":[0.040915198624134064,0.040915198624134064,0.0382043719291687],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":73944,"count":44388},{"k":"acier","r":0.4300000071525574,"mt":0.38999998569488525,"c":[0.09084171056747437,0.09989872574806213,0.08865558356046677],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":118332,"count":132},{"k":"alu","r":0.33000001311302185,"mt":0.7900000214576721,"c":[0.46207699179649353,0.4677838087081909,0.4507857859134674],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":118464,"count":45384},{"k":"aluF","r":0.41999998688697815,"mt":0.7799999713897705,"c":[0.177888423204422,0.18447498977184296,0.16513219475746155],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":163848,"count":90642},{"k":"ampoule","r":0.2199999988079071,"mt":0.0,"c":[1.0,0.8468732237815857,0.577580451965332],"em":[8.699999809265137,6.355008498580787,3.143368973959582],"coat":0.0,"spec":0.5,"offset":254490,"count":2844},{"k":"tranche","r":0.18000000715255737,"mt":0.25999999046325684,"c":[0.10461648553609848,0.18447498977184296,0.15292614698410034],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":257334,"count":144},{"k":"chrome","r":0.16500000655651093,"mt":0.9850000143051147,"c":[0.6653872728347778,0.68668532371521,0.7011018991470337],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":257478,"count":21936},{"k":"spot","r":0.30000001192092896,"mt":0.0,"c":[0.9734452962875366,0.9473065137863159,0.8307698965072632],"em":[3.450000047683716,3.0633348113500176,2.5457908803420253],"coat":0.0,"spec":0.5,"offset":279414,"count":4512},{"k":"satin","r":0.4000000059604645,"mt":0.0,"c":[0.5583403706550598,0.5647115111351013,0.4677838087081909],"em":[0.09491786400975055,0.0960009579027501,0.07952324831685509],"coat":0.0,"spec":0.5,"offset":283926,"count":264},{"k":"sable","r":0.6499999761581421,"mt":0.0,"c":[0.4969329833984375,0.5972017645835876,0.6172065734863281],"em":[0.3428837573601413,0.4120692161388355,0.42587253423403126],"coat":0.0,"spec":0.5,"bump":"Enduit","offset":284190,"count":264},{"k":"cordon","r":0.6100000143051147,"mt":0.0,"c":[0.43415364623069763,0.42869049310684204,0.4019777774810791],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":284454,"count":7392},{"k":"batti","r":0.4099999964237213,"mt":0.46000000834465027,"c":[0.039546236395835876,0.045186202973127365,0.039546236395835876],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":291846,"count":5556},{"k":"inox","r":0.28999999165534973,"mt":0.9399999976158142,"c":[0.5028864741325378,0.4910208582878113,0.44520118832588196],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":297402,"count":59772},{"k":"porte","r":0.47999998927116394,"mt":0.20000000298023224,"c":[0.18447498977184296,0.19120168685913086,0.17144110798835754],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":357174,"count":288},{"k":"cadre","r":0.3400000035762787,"mt":0.6600000262260437,"c":[0.023153366521000862,0.02955683507025242,0.03310476616024971],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":357462,"count":11412},{"k":"dome","r":0.36000001430511475,"mt":0.0,"c":[0.9559733271598816,0.9473065137863159,0.8879231214523315],"em":[9.0,8.84025514125824,8.294236779212952],"coat":0.0,"spec":0.5,"offset":368874,"count":1320},{"k":"support","r":0.3799999952316284,"mt":0.11999999731779099,"c":[0.7758222222328186,0.7529422044754028,0.6795424818992615],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":370194,"count":264},{"k":"encre","r":0.41999998688697815,"mt":0.0,"c":[0.00802319310605526,0.009721217676997185,0.01032982300966978],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":370458,"count":5796},{"k":"stores","r":0.38999998569488525,"mt":0.5099999904632568,"c":[0.16513219475746155,0.18116424977779388,0.18782077729701996],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":376254,"count":9744},{"k":"ambre","r":0.25,"mt":0.0,"c":[0.8631572127342224,0.28314873576164246,0.052860647439956665],"em":[0.8458940849429553,0.27748576644704315,0.05180343549939437],"coat":0.0,"spec":0.5,"offset":385998,"count":240},{"k":"led","r":0.23000000417232513,"mt":0.0,"c":[0.12213877588510513,0.6172065734863281,0.2622506618499756],"em":[0.18931509679788228,0.9566701594731057,0.4064885133623761],"coat":0.0,"spec":0.5,"offset":386238,"count":804},{"k":"socle","r":0.3799999952316284,"mt":0.6700000166893005,"c":[0.1384316086769104,0.14702726900577545,0.13563333451747894],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":387042,"count":132},{"k":"ivoire","r":0.33000001311302185,"mt":0.12999999523162842,"c":[0.7681511640548706,0.7379103899002075,0.637596845626831],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":387174,"count":9927},{"k":"armoire","r":0.4300000071525574,"mt":0.3799999952316284,"c":[0.17464740574359894,0.18447498977184296,0.16826939582824707],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":397101,"count":3204},{"k":"classeur2","r":0.4950000047683716,"mt":0.0,"c":[0.05951123684644699,0.06480326503515244,0.06301001459360123],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":400305,"count":5088},{"k":"classeur3","r":0.5299999713897705,"mt":0.0,"c":[0.13286831974983215,0.12743768095970154,0.09758734703063965],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":405393,"count":4488},{"k":"classeur","r":0.5099999904632568,"mt":0.0,"c":[0.08650045841932297,0.09530746936798096,0.07421357184648514],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":409881,"count":7068},{"k":"cuir","r":0.3440000116825104,"mt":0.0,"c":[0.009721217676997185,0.01032982300966978,0.011612244881689548],"em":[0.0,0.0,0.0],"coat":0.21899999678134918,"spec":0.41999998688697815,"bump":"Cuir relief","offset":416949,"count":241320},{"k":"cuir2","r":0.42500001192092896,"mt":0.0,"c":[0.01032982300966978,0.010960093699395657,0.010960093699395657],"em":[0.0,0.0,0.0],"coat":0.08500000089406967,"spec":0.36000001430511475,"bump":"Cuir relief","offset":658269,"count":14220},{"k":"fond","r":0.6800000071525574,"mt":0.03999999910593033,"c":[0.16513219475746155,0.177888423204422,0.14995978772640228],"em":[0.006109891284767244,0.006581871743387424,0.0055485122173832835],"coat":0.0,"spec":0.5,"offset":672489,"count":108},{"k":"dossiers","r":0.7799999713897705,"mt":0.0,"c":[0.44520118832588196,0.3277781009674072,0.18447498977184296],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":672597,"count":324},{"k":"vinyle","r":0.4399999976158142,"mt":0.0,"c":[0.022173885256052017,0.023153366521000862,0.022173885256052017],"em":[0.0,0.0,0.0],"coat":0.11999999731779099,"spec":0.5,"offset":672921,"count":29760},{"k":"papier","r":0.7400000095367432,"mt":0.0,"c":[0.8148465752601624,0.7835378050804138,0.6795424818992615],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":702681,"count":216},{"k":"papier2","r":0.7599999904632568,"mt":0.0,"c":[0.672443151473999,0.6444796919822693,0.5457244515419006],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":702897,"count":3900},{"k":"passepoil","r":0.3700000047683716,"mt":0.0,"c":[0.017641954123973846,0.01850022003054619,0.017641954123973846],"em":[0.0,0.0,0.0],"coat":0.11999999731779099,"spec":0.5,"offset":706797,"count":136320},{"k":"couture","r":0.6600000262260437,"mt":0.0,"c":[0.040915198624134064,0.0382043719291687,0.03433980792760849],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":843117,"count":8640},{"k":"noir","r":0.44999998807907104,"mt":0.0,"c":[0.009134058840572834,0.01032982300966978,0.009721217676997185],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":851757,"count":59904},{"k":"dossier","r":0.5400000214576721,"mt":0.0,"c":[0.016807375475764275,0.017641954123973846,0.016807375475764275],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":911661,"count":21108},{"k":"plan","r":0.375,"mt":0.0,"c":[0.06480326503515244,0.06847816705703735,0.061246052384376526],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.3449999988079071,"offset":932769,"count":1260},{"k":"chaise","r":0.7300000190734863,"mt":0.0,"c":[0.04817182570695877,0.04666508734226227,0.045186202973127365],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":934029,"count":29760},{"k":"roule","r":0.6499999761581421,"mt":0.0,"c":[0.00802319310605526,0.00802319310605526,0.00802319310605526],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":963789,"count":23472},{"k":"ordi","r":0.46000000834465027,"mt":0.0,"c":[0.5647115111351013,0.5394794940948486,0.43415364623069763],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":987261,"count":12240},{"k":"ordi2","r":0.49000000953674316,"mt":0.0,"c":[0.3049873113632202,0.2917706370353699,0.22696587443351746],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":999501,"count":18912},{"k":"clavier","r":0.44999998807907104,"mt":0.0,"c":[0.7083757519721985,0.672443151473999,0.5457244515419006],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1018413,"count":10944},{"k":"lcd","r":0.23999999463558197,"mt":0.10999999940395355,"c":[0.14702726900577545,0.21952620148658752,0.15592646598815918],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1029357,"count":72},{"k":"aluCl","r":0.27000001072883606,"mt":0.7099999785423279,"c":[0.4793201684951782,0.4793201684951782,0.44520118832588196],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1029429,"count":7656},{"k":"horloge","r":0.5199999809265137,"mt":0.0,"c":[0.012983032502233982,0.015208514407277107,0.014443843625485897],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1037085,"count":2292},{"k":"ecran","r":0.38999998569488525,"mt":0.0,"c":[0.02518685907125473,0.03433980792760849,0.0382043719291687],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1039377,"count":696},{"k":"badge","r":0.23000000417232513,"mt":0.27000001072883606,"c":[0.009721217676997185,0.019382361322641373,0.023153366521000862],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1040073,"count":564},{"k":"fixe","r":0.4399999976158142,"mt":0.0,"c":[0.03560131415724754,0.0382043719291687,0.03310476616024971],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1040637,"count":10728},{"k":"imprime","r":0.7300000190734863,"mt":0.0,"c":[1,1,1],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Registre.png","offset":1051365,"count":6},{"k":"tube","r":0.2549999952316284,"mt":0.0,"c":[1,1,1],"em":[0.93,0.93,0.93],"coat":0.20999999344348907,"spec":0.27000001072883606,"map":"Accueil.png","offset":1051371,"count":1920},{"k":"archive","r":0.6800000071525574,"mt":0.0,"c":[1,1,1],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Archives.png","offset":1053291,"count":156},{"k":"vert0","r":0.36000001430511475,"mt":0.0,"c":[0.76,0.76,0.76],"em":[0.0,0.0,0.0],"coat":0.2199999988079071,"spec":0.5,"map":"Ficus","offset":1053447,"count":4320},{"k":"vert1","r":0.36000001430511475,"mt":0.0,"c":[1,1,1],"em":[0.0,0.0,0.0],"coat":0.2199999988079071,"spec":0.5,"map":"Ficus","offset":1057767,"count":14040},{"k":"vert2","r":0.36000001430511475,"mt":0.0,"c":[1.23,1.23,1.23],"em":[0.0,0.0,0.0],"coat":0.2199999988079071,"spec":0.5,"map":"Ficus","offset":1071807,"count":20520},{"k":"vert3","r":0.36000001430511475,"mt":0.0,"c":[1.45,1.45,1.45],"em":[0.0,0.0,0.0],"coat":0.2199999988079071,"spec":0.5,"map":"Ficus","offset":1092327,"count":6480},{"k":"pot2","r":0.5799999833106995,"mt":0.0,"c":[0.05448027700185776,0.05951123684644699,0.052860647439956665],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1098807,"count":9252},{"k":"pot","r":0.4699999988079071,"mt":0.0,"c":[0.38132601976394653,0.3762621283531189,0.32314321398735046],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1108059,"count":9252},{"k":"nervure","r":0.46000000834465027,"mt":0.0,"c":[0.14126329123973846,0.177888423204422,0.06301001459360123],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1117311,"count":18864},{"k":"snake","r":0.41999998688697815,"mt":0.0,"c":[1,1,1],"em":[0.0,0.0,0.0],"coat":0.07999999821186066,"spec":0.5,"map":"Sanseviere","offset":1136175,"count":17955},{"k":"terre","r":0.8999999761581421,"mt":0.0,"c":[0.026241222396492958,0.017641954123973846,0.012286487966775894],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1154130,"count":1320},{"k":"tie","r":0.5899999737739563,"mt":0.0,"c":[0.05951123684644699,0.061246052384376526,0.03071344457566738],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1155450,"count":9768},{"k":"beton","r":0.6399999856948853,"mt":0.0,"c":[1,1,1],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Beton","bump":"Beton","offset":1165218,"count":9060},{"k":"solExt","r":0.23999999463558197,"mt":0.0,"c":[0.72,0.72,0.72],"em":[0.0,0.0,0.0],"coat":0.3199999928474426,"spec":0.5,"map":"Beton","bump":"Enduit","offset":1174278,"count":67680},{"k":"gravier","r":0.8199999928474426,"mt":0.0,"c":[1,1,1],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"map":"Graviers","bump":"Graviers relief","offset":1241958,"count":36},{"k":"roc0","r":0.6899999976158142,"mt":0.0,"c":[0.18782077729701996,0.18782077729701996,0.17464740574359894],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1241994,"count":16182},{"k":"roc1","r":0.6899999976158142,"mt":0.0,"c":[0.2788942754268646,0.28744083642959595,0.2581828534603119],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1258176,"count":16092},{"k":"roc2","r":0.6899999976158142,"mt":0.0,"c":[0.12743768095970154,0.13286831974983215,0.13013647496700287],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1274268,"count":16020},{"k":"roc3","r":0.6899999976158142,"mt":0.0,"c":[0.4910208582878113,0.47353148460388184,0.42869049310684204],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1290288,"count":16506},{"k":"ciel","r":1.0,"mt":0.0,"c":[1,1,1],"em":[2.62,2.62,2.62],"map":"Horizon","offset":1306794,"count":936},{"k":"arbres","r":0.8999999761581421,"mt":0.0,"c":[1,1,1],"em":[1.64,1.64,1.64],"map":"Lisiere.png","offset":1307730,"count":2160},{"k":"ville0","r":0.8600000143051147,"mt":0.0,"c":[0.4564110338687897,0.5457244515419006,0.5906188488006592],"em":[0.46097513985480276,0.5511816908528857,0.5965250316560855],"coat":0.0,"spec":0.5,"offset":1309890,"count":144},{"k":"ville1","r":0.8600000143051147,"mt":0.0,"c":[0.35153260827064514,0.43415364623069763,0.4969329833984375],"em":[0.3550479310008754,0.4384951785525928,0.5019023084932996],"coat":0.0,"spec":0.5,"offset":1310034,"count":11376},{"k":"ville2","r":0.8600000143051147,"mt":0.0,"c":[0.5028864741325378,0.5583403706550598,0.5520114302635193],"em":[0.5079153340779641,0.5639237690368617,0.5575315393017632],"coat":0.0,"spec":0.5,"offset":1321410,"count":16632},{"k":"ville3","r":0.8600000143051147,"mt":0.0,"c":[0.5583403706550598,0.6104955673217773,0.6104955673217773],"em":[0.5639237690368617,0.6166005171728557,0.6166005171728557],"coat":0.0,"spec":0.5,"offset":1338042,"count":72},{"k":"ville4","r":0.8600000143051147,"mt":0.0,"c":[0.16513219475746155,0.24228112399578094,0.27049779891967773],"em":[0.16678351513021283,0.2447039329251659,0.2732027743292065],"coat":0.0,"spec":0.5,"offset":1338114,"count":8388},{"k":"ville5","r":0.8600000143051147,"mt":0.0,"c":[0.23839756846427917,0.2961382567882538,0.30946892499923706],"em":[0.24078154187538559,0.2990996365319418,0.3125636112979038],"coat":0.0,"spec":0.5,"offset":1346502,"count":5112},{"k":"ville6","r":0.8600000143051147,"mt":0.0,"c":[0.3762621283531189,0.43965718150138855,0.4677838087081909],"em":[0.3800247460483348,0.4440537491235048,0.4724616423341388],"coat":0.0,"spec":0.5,"offset":1351614,"count":7416},{"k":"ville7","r":0.8600000143051147,"mt":0.0,"c":[0.14126329123973846,0.20507873594760895,0.25015828013420105],"em":[0.14267592280494412,0.2071295213513018,0.2526598605498478],"coat":0.0,"spec":0.5,"offset":1359030,"count":2520},{"k":"inoxMobile","r":0.28999999165534973,"mt":0.9399999976158142,"c":[0.5028864741325378,0.4910208582878113,0.44520118832588196],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1361550,"count":2268},{"k":"canonMobile","r":0.3199999928474426,"mt":0.8100000023841858,"c":[0.040915198624134064,0.040915198624134064,0.0382043719291687],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1363818,"count":1692},{"k":"vitrage","r":0.027000000700354576,"mt":1.0,"c":[0.9215818643569946,0.9559733271598816,0.9911020994186401],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1365510,"count":42},{"k":"verreMontre","r":0.0949999988079071,"mt":1.0,"c":[0.9734452962875366,0.9822505712509155,0.9734452962875366],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1365552,"count":948},{"k":"verre","r":0.04500000178813934,"mt":1.0,"c":[0.9473065137863159,0.9734452962875366,0.9646862745285034],"em":[0.0,0.0,0.0],"coat":0.0,"spec":0.5,"offset":1366500,"count":1128}]};
+const SITE="https://juliensuan.github.io/hall-transit/";
+const FILE={"url":"hall-bfddea76130e.bin","size":6628270,"slices":{"mesh":[0,2597799],"lut":[2597799,2768146],"Accueil.png":[2768146,2801500],"Acoustique":[2801500,2908676],"Archives.png":[2908676,2911142],"Beton":[2911142,2983208],"Boucle relief":[2983208,3307226],"Boucle":[3307226,3812924],"Calcaire":[3812924,3929062],"Cuir relief":[3929062,4256908],"Enduit":[4256908,4343054],"Ficus":[4343054,4346670],"Graviers relief":[4346670,4446070],"Graviers":[4446070,4693156],"Horizon":[4693156,5005888],"Lisiere.png":[5005888,5163924],"lumiere":[5163924,5703816],"Noyer relief":[5703816,5806636],"Noyer":[5806636,6331782],"Registre.png":[6331782,6345750],"Sanseviere":[6345750,6372704],"sonde0":[6372704,6462180],"sonde1":[6462180,6536630],"sonde2":[6536630,6584906],"sonde3":[6584906,6628270]}};
+let LUT="";
+let MAPS={};
+let DATA="";
+// Visite TRANSIT · WebGL 2, aucune connexion ou bibliothèque tierce nécessaire.
+const VERTEX = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNormal;
+layout(location=2) in vec2 aTex;
+layout(location=3) in vec2 aLight;
+layout(location=4) in vec3 aDiffuse;
+uniform vec3 eye;
+uniform vec3 forward, rightAxis, topAxis;
+uniform vec3 projection;
+uniform float turn;
+out vec3 vPos, vNormal, vDiffuse;
+out vec2 vUV, vLight;
+vec3 rotateGate(vec3 v) {
+    const vec3 axis=normalize(vec3(-.732,0.,-.681));
+    float c=cos(turn), s=sin(turn);
+    return v*c+cross(axis,v)*s+axis*dot(axis,v)*(1.-c);
+}
+void main() {
+    vPos=aPos;
+    vNormal=aNormal;
+    if(turn!=0.) {
+        vec3 center=vec3(.251,7.960,.797);
+        vPos=center+rotateGate(vPos-center);
+        vNormal=rotateGate(vNormal);
+    }
+    vUV=aTex/2048.;
+    vLight=aLight;
+    vDiffuse=aDiffuse*aDiffuse*5.76;
+    vec3 dp=vPos-eye;
+    float d=dot(dp,forward);
+    gl_Position=vec4(dot(dp,rightAxis)*projection.x,
+        dot(dp,topAxis)*projection.y+d*projection.z,
+        d*1.000181835-.040003637,d);
+}`;
+
+const FRAGMENT = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+in vec3 vPos, vNormal, vDiffuse;
+in vec2 vUV, vLight;
+uniform vec3 eye;
+uniform vec3 base, emission;
+uniform vec4 params;
+uniform vec4 flags;
+uniform int kind;
+uniform sampler2D albedo, bumpMap, illumination;
+uniform sampler2D probe0, probe1, probe2, probe3;
+uniform sampler3D agx;
+out vec4 result;
+vec3 displayTransform(vec3 c) {
+    vec3 u=clamp(log2(1.+256.*max(c,vec3(0.)))/12.,0.,1.);
+    return texture(agx,(u*47.+.5)/48.).rgb;
+}
+vec2 sphereUV(vec3 d) {
+    vec3 ray=normalize(d);
+    return vec2(.5+atan(ray.x,ray.y)*.15915494,.5+asin(clamp(ray.z,-1.,1.))*.318309886);
+}
+vec3 roomReflection(vec3 r,float rough) {
+    vec3 p=vPos;
+    float hall=smoothstep(7.5,8.7,p.y);
+    vec3 low=vec3(-3.91,-1.333,0.);
+    vec3 high=vec3(4.41,8.02,2.80);
+    if (p.y>8.01 && abs(p.x)<1.43) {
+        low=vec3(-1.42,3.,0.);
+        high=vec3(1.42,11.11,2.8);
+    }
+    vec3 ij=max((low-p)/(r+1e-7),(high-p)/(r+1e-7));
+    vec3 hit=p+r*max(.025,min(ij.x,min(ij.y,ij.z)));
+    float lod=clamp(log2(1.+592.*rough*rough),.45,8.35);
+    vec3 a=textureLod(probe0,sphereUV(hit-vec3(.168,4.55,1.195)),lod).rgb;
+    if(p.x<-.37) {
+        vec3 b=textureLod(probe1,sphereUV(hit-vec3(-2.01,5.13,.862)),lod).rgb;
+        a=mix(a,b,.86*smoothstep(.37,1.42,-p.x));
+    }
+    if(p.x>.42) {
+        vec3 b=textureLod(probe2,sphereUV(hit-vec3(2.283,5.28,1.277)),lod).rgb;
+        a=mix(a,b,.84*smoothstep(.42,1.85,p.x));
+    }
+    if(hall>0.) {
+        vec3 b=textureLod(probe3,sphereUV(hit-vec3(0.,8.48,1.398)),lod).rgb;
+        a=mix(a,b,hall);
+    }
+    return a*a*a*(10.+3.*smoothstep(.10,.56,rough));
+}
+vec3 roughNormal(vec3 n,float amplitude) {
+    float h=texture(bumpMap,vUV).r*amplitude;
+    vec3 dx=dFdx(vPos),dy=dFdy(vPos);
+    vec3 r1=cross(dy,n),r2=cross(n,dx);
+    float det=dot(dx,r1);
+    vec3 dg=(dFdx(h)*r1+dFdy(h)*r2)*sign(det)/max(1e-10,abs(det));
+    return normalize(n-dg*min(1.,.46/max(.0001,length(dg))));
+}
+void main() {
+    vec4 texel=vec4(1.);
+    if(flags.x>0.) texel=texture(albedo,vUV);
+    vec3 color=base*texel.rgb;
+    if(kind==5) {
+        if(texel.a<.5) discard;
+        result=vec4(displayTransform(emission*texel.rgb),1.);
+        return;
+    }
+    vec3 v=normalize(eye-vPos);
+    vec3 n=normalize(vNormal+vec3(1.e-7));
+    if(dot(n,v)<0.) n=-n;
+    float rough=params.x;
+    float metal=params.y;
+    float coat=params.z;
+    float spec=params.w;
+    if(flags.y>0.) n=roughNormal(n,flags.y);
+    float nv=clamp(dot(n,v),.001,1.);
+    vec3 r=reflect(-v,n);
+    float edge=pow(1.-nv,5.);
+    if (kind==2 || kind==3 || kind==4) {
+        vec3 refl=roomReflection(r,rough);
+        float w=kind==2?.048:kind==3?.069:.009;
+        float alpha=min(.64,w+edge*(kind==2?.62:.35));
+        result=vec4(displayTransform(refl*.84+vec3(.007,.009,.009)),alpha);
+        return;
+    }
+    vec3 irradiance=vDiffuse;
+    if (vLight.x>0.) {
+        vec3 lm=texture(illumination,vLight).rgb;
+        irradiance=lm*lm*5.76;
+    }
+    vec3 emitted=emission;
+    if(flags.x>0.) emitted*=texel.rgb;
+    float fresnelDielectric=.08*spec;
+    vec3 light=color*irradiance*(1.-metal)*(.98-.04*spec);
+    if(kind==7) light+=color*vec3(.114,.129,.124);
+    if(kind==8) light+=.029*irradiance;
+    if(kind==10) light+=.0075*min(irradiance,vec3(1.));
+    if(kind==11) light+=.025*min(irradiance,vec3(.85));
+    if(rough<.88 || metal>.0) {
+        vec3 f0=mix(vec3(fresnelDielectric),color,metal);
+        vec3 f=f0+(vec3(1.)-f0)*edge*pow(1.-.72*rough,3.);
+        f+=vec3(.038*coat*(1.+edge*3.));
+        vec3 env=roomReflection(r,rough);
+        float ao=clamp(dot(irradiance,vec3(.325,.52,.155)),0.,1.);
+        float reflectionScale=mix(.34,1.,smoothstep(.0,.63,ao));
+        if(kind==6) {
+            env=vec3(.74,.84,.99);
+            reflectionScale=.88;
+        }
+        if(kind==10) env=mix(env,irradiance*.37,.23);
+        if(kind==11) env=mix(env,irradiance*.42,.4);
+        if(kind==12) env=mix(env,vec3(.64,.74,.87),.48);
+        if(kind==13 || kind==9) {
+            env=mix(env,vec3(.50,.52,.55),.43);
+            reflectionScale=.86+.14*reflectionScale;
+        }
+        if(kind==9) reflectionScale=1.;
+        if(kind==1) reflectionScale*=.55;
+        light+=f*env*reflectionScale*(1.-.48*rough*rough);
+    }
+    result=vec4(displayTransform(light+emitted),1.);
+}`;
+
+function decode64(s) {
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
+    const raw=atob(s);
+    const a=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) a[i]=raw.charCodeAt(i);
+    return a;
+}
+async function inflate(s) {
+    const bytes=typeof s==='string'?decode64(s):s;
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function createRenderer(canvas,progress) {
+    const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:false,
+        powerPreference:'high-performance',premultipliedAlpha:false,preserveDrawingBuffer:false});
+    if(!gl) throw new Error('WebGL 2 indisponible');
+    function compile(type,src) {
+        const shader=gl.createShader(type);
+        gl.shaderSource(shader,src);
+        gl.compileShader(shader);
+        if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+        return shader;
+    }
+    const program=gl.createProgram();
+    gl.attachShader(program,compile(gl.VERTEX_SHADER,VERTEX));
+    gl.attachShader(program,compile(gl.FRAGMENT_SHADER,FRAGMENT));
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const uniforms={};
+    for(const k of ['eye','forward','rightAxis','topAxis','projection','base','emission','params','flags','turn','kind','albedo','bumpMap','illumination','agx','probe0','probe1','probe2','probe3'])
+        uniforms[k]=gl.getUniformLocation(program,k);
+    const anisotropy=gl.getExtension('EXT_texture_filter_anisotropic');
+    const textures={};
+    const normals=new Set(['Boucle relief','Noyer relief','Cuir relief','Graviers relief','Enduit','Beton','Acoustique']);
+    let completed=0;
+    const loadTexture=async (name,s)=>{
+        const img=new Image();
+        const url=typeof s==='string'?'data:image/webp;base64,'+s:URL.createObjectURL(new Blob([s],{type:'image/webp'}));
+        img.src=url;
+        try { await img.decode(); } finally { if(typeof s!=='string') URL.revokeObjectURL(url); }
+        const tex=gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D,tex);
+        const probe=name.startsWith('sonde');
+        const regular=!(normals.has(name)||name==='lumiere'||probe);
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+        gl.texImage2D(gl.TEXTURE_2D,0,regular?gl.SRGB8_ALPHA8:gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,img);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,name==='lumiere'?gl.CLAMP_TO_EDGE:gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,probe||name==='lumiere'?gl.CLAMP_TO_EDGE:gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        if(name==='lumiere') gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        else {
+            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+            gl.generateMipmap(gl.TEXTURE_2D);
+            if(anisotropy && !probe) gl.texParameterf(gl.TEXTURE_2D,anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+        }
+        textures[name]=tex;
+        progress(.15+.65*(++completed/Object.keys(MAPS).length));
+    };
+    progress(.08);
+    const meshTask=inflate(DATA);
+    const lutTask=inflate(LUT);
+    await Promise.all(Object.entries(MAPS).map(([k,v])=>loadTexture(k,v)));
+    const mesh=await meshTask;
+    let read=0;
+    function restore(Type,dim,length,delta) {
+        const a=new Type(length*dim);
+        const bytes=new Uint8Array(a.buffer);
+        const stride=dim*Type.BYTES_PER_ELEMENT;
+        for(let j=0;j<stride;j++) {
+            for(let i=j;i<bytes.length;i+=stride) bytes[i]=mesh[read++];
+        }
+        if(delta) for(let i=dim;i<a.length;i++) a[i]+=a[i-dim];
+        return a;
+    }
+    const vao=gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    function attr(loc,array,type,size,norm) {
+        const b=gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER,b);
+        gl.bufferData(gl.ARRAY_BUFFER,array,gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc,size,type,norm,0,0);
+    }
+    const pos=restore(Int32Array,3,HEADER.count,true);
+    const f32=new Float32Array(pos.length);
+    for(let i=0;i<pos.length;i++) f32[i]=pos[i]/25000;
+    attr(0,f32,gl.FLOAT,3,false);
+    attr(1,restore(Int8Array,3,HEADER.count,false),gl.BYTE,3,true);
+    attr(2,restore(Int16Array,2,HEADER.count,true),gl.SHORT,2,false);
+    attr(3,restore(Uint16Array,2,HEADER.count,true),gl.UNSIGNED_SHORT,2,true);
+    attr(4,restore(Uint8Array,3,HEADER.count,false),gl.UNSIGNED_BYTE,3,true);
+    const index=restore(Uint32Array,1,HEADER.indices,true);
+    if(read!==mesh.length) throw Error('Maquette incomplète');
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
+    progress(.88);
+    const lut=await lutTask;
+    const colors=gl.createTexture();
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_3D,colors);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    gl.texImage3D(gl.TEXTURE_3D,0,gl.RGB8,48,48,48,0,gl.RGB,gl.UNSIGNED_BYTE,lut);
+    gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    for(const t of ['S','T','R']) gl.texParameteri(gl.TEXTURE_3D,gl['TEXTURE_WRAP_'+t],gl.CLAMP_TO_EDGE);
+    ['albedo','bumpMap','illumination','agx','probe0','probe1','probe2','probe3'].forEach((name,i)=>gl.uniform1i(uniforms[name],i));
+    function bind(unit,name) {
+        gl.activeTexture(gl.TEXTURE0+unit);
+        gl.bindTexture(gl.TEXTURE_2D,textures[name]);
+    }
+    bind(0,'Noyer');
+    bind(1,'Enduit');
+    bind(2,'lumiere');
+    for(let i=0;i<4;i++) bind(4+i,'sonde'+i);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.disable(gl.CULL_FACE);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(.846,.88,.90,1);
+    const bumpAmp={
+        'Noyer relief':.00021,'Boucle relief':.00073,'Cuir relief':.00035,
+        'Graviers relief':.019,Enduit:.00024,Beton:.0011,Acoustique:.00084
+    };
+    const batches=HEADER.materials.map(m=>{
+        let k=m.k;
+        let kind=0;
+        if(k==='tube') kind=1;
+        if(k==='vitrage') kind=2;
+        if(k==='verre') kind=3;
+        if(k==='verreMontre') kind=4;
+        if(k==='arbres'||k==='ciel') kind=5;
+        if(k==='solExt'||k==='beton'||k==='gravier') kind=6;
+        if(k==='snake'||k.startsWith('vert')) kind=7;
+        if(k.startsWith('moq')) kind=8;
+        if(k.endsWith('Mobile')) kind=9;
+        if(k==='cuir'||k==='cuir2'||k==='chaise'||k==='dossier'||k==='vinyle') kind=10;
+        if(k.startsWith('lame')) kind=11;
+        if(k==='stores') kind=12;
+        if(k==='inox'||k==='alu'||k==='chrome'||k==='aluCl') kind=13;
+        const transparent=kind>=2&&kind<=4;
+        return {...m,transparent,kind,bumpSize:bumpAmp[m.bump]||0};
+    });
+    const touchScreen=matchMedia('(pointer:coarse)').matches;
+    const maxPixels=touchScreen?1980000:4130000;
+    function resize(quality=1) {
+        const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+        const scale=Math.min(Math.max(touchScreen?1:1.42,devicePixelRatio||1),2.0,Math.sqrt(maxPixels/(w*h)))*quality;
+        const x=Math.round(w*scale),y=Math.round(h*scale);
+        if(canvas.width!==x||canvas.height!==y) { canvas.width=x;canvas.height=y; }
+        gl.viewport(0,0,x,y);
+    }
+    function draw(cam) {
+        const yaw=cam.yaw,pitch=cam.pitch;
+        const cs=Math.cos(yaw),sn=Math.sin(yaw);
+        const cp=Math.cos(pitch),sp=Math.sin(pitch);
+        const ratio=canvas.width/canvas.height;
+        const tanX=Math.min(.847458,Math.max(.49,ratio*.82));
+        const scaleY=ratio/tanX;
+        gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        gl.uniform3f(uniforms.eye,cam.x,cam.y,cam.z);
+        gl.uniform3f(uniforms.forward,sn*cp,cs*cp,sp);
+        gl.uniform3f(uniforms.rightAxis,cs,-sn,0);
+        gl.uniform3f(uniforms.topAxis,-sn*sp,-cs*sp,cp);
+        gl.uniform3f(uniforms.projection,1/tanX,scaleY,Math.min(.2,.0605*ratio)*cam.shift);
+        let glass=false;
+        let lastMap='',lastBump='';
+        for(const m of batches) {
+            if(m.transparent&&!glass) {
+                glass=true;
+                gl.depthMask(false);
+                gl.enable(gl.BLEND);
+            }
+            if(m.map&&m.map!==lastMap) { bind(0,m.map);lastMap=m.map; }
+            if(m.bump&&m.bump!==lastBump) { bind(1,m.bump);lastBump=m.bump; }
+            gl.uniform3fv(uniforms.base,m.c);
+            gl.uniform3fv(uniforms.emission,m.em);
+            gl.uniform4f(uniforms.params,m.r,m.mt,m.coat||0,m.spec??.5);
+            gl.uniform4f(uniforms.flags,m.map?1:0,m.bumpSize,0,0);
+            gl.uniform1i(uniforms.kind,m.kind);
+            gl.uniform1f(uniforms.turn,m.kind===9?cam.turn:0);
+            gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,m.offset*4);
+        }
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+    }
+    resize();
+    const error=gl.getError();
+    if(error!==gl.NO_ERROR) throw Error('Initialisation WebGL : '+error);
+    progress(.96);
+    return {resize,draw};
+}
+
+const $=id=>document.getElementById(id);
+const canvas=$('view');
+const body=document.body;
+const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const zones=[
+    {name:'Entrée',x:0,y:0,yaw:0,pitch:0,z:1.317,shift:1},
+    {name:'Salon',x:-1.71,y:3.37,yaw:-.31,pitch:-.305,z:1.46,shift:0},
+    {name:'Accueil',x:2.79,y:3.12,yaw:.038,pitch:-.305,z:1.52,shift:0},
+    {name:'Tourniquet',x:0,y:6.14,yaw:0,pitch:-.182,z:1.51,shift:0},
+    {name:'Sas',x:0,y:9.78,yaw:Math.PI,pitch:-.14,z:1.53,shift:0}
+];
+let view={...zones[0],turn:0};
+const keys=new Set();
+const pressed=new Map();
+const stick={x:0,y:0,id:null};
+const drag={id:null,x:0,y:0,distance:0};
+let ready=false, renderer, dirty=true, framePending=false, last=0;
+let dx=0,dy=0,walking=false,stride=0,wheel=0,motion=0;
+let dismiss=0,lowFrames=0,frameScale=1,settled=0;
+let locked=false,lookOnly=!canvas.requestPointerLock||window.top!==window.self;
+$('mouseCapture').hidden=lookOnly;
+const bodies=[
+    // Retours du mur, poteaux et passage central.
+    [-4,7.925,-1.381,11.4],[1.381,7.925,4.5,11.4],
+    [-1.40,8.03,-.497,8.11],[.497,8.03,1.4,8.11],
+    [-.515,7.73,-.265,8.223],[.265,7.73,.515,8.223],
+    [-.12,10.94,.12,11.14],[-.20,-1.34,.20,-1.20],
+    // Canapé, table, fauteuils, banque en L et rayonnage.
+    [-3.381,4.418,-2.712,6.12],[-2.34,4.55,-1.774,5.69],
+    [-1.453,4.421,-.784,5.077],[-1.453,5.241,-.784,5.897],
+    [1.526,3.892,2.322,5.769],[2.322,4.917,3.949,5.757],
+    [1.892,7.546,4.125,7.998]
+];
+const rounds=[[-3.265,7.338,.314],[3.085,4.569,.333]];
+const radius=.171;
+function pushCircle(px,py,r) {
+    let a=view.x-px,b=view.y-py;
+    let d=a*a+b*b;
+    if(d>0&&d<r*r){
+        const k=r/Math.sqrt(d)-1;
+        view.x+=a*k;view.y+=b*k;
+    }
+}
+function advance(x,y) {
+    // Petits pas et glissement sur la tangente de chaque obstacle.
+    const steps=Math.max(1,Math.ceil(Math.hypot(x,y)/.04));
+    for(let k=0;k<steps;k++){
+        view.x+=x/steps;
+        view.y+=y/steps;
+        if(Math.abs(view.x)<.29 &&
+            ((y>0&&view.y>7.16&&view.y<7.79)||(y<0&&view.y>8.16&&view.y<8.76))){
+            view.x*=Math.max(0,1-Math.abs(y/steps)*5.5);
+        }
+        for(let iter=0;iter<3;iter++){
+            view.x=limit(view.x,-3.82+radius,4.397-radius);
+            view.y=limit(view.y,-1.263+radius,11.003-radius);
+            for(const [a,b,c,d] of bodies) pushCircle(limit(view.x,a,c),limit(view.y,b,d),radius);
+            for(const [cx,cy,r] of rounds) pushCircle(cx,cy,r+radius);
+        }
+    }
+}
+function areaName() {
+    if(view.y>8.19) return 4;
+    if(view.y>6.01&&Math.abs(view.x)<1.53) return 3;
+    if(view.y>2.65&&view.x>1.17) return 2;
+    if(view.y>2.65&&view.x<-.55) return 1;
+    return view.y>2.48?-1:0;
+}
+function locate() {
+    let zone=areaName();
+    const label=zones[zone]?.name||'Hall';
+    if($('location').textContent!==label) $('location').textContent=label;
+    $('cursor').setAttribute('transform',`translate(${view.x} ${-view.y}) rotate(${view.yaw*180/Math.PI})`);
+    document.querySelectorAll('.entry').forEach((el,i)=>el.classList.toggle('active',zone===i));
+    const t=limit((view.y-7.60)/.725,0,1);
+    view.turn=smooth(t)*2*Math.PI/3;
+}
+function cancelInput() {
+    keys.clear(); pressed.clear();
+    dx=dy=wheel=motion=0;
+    stick.x=stick.y=0;stick.id=null;
+    $('knob').style.transform='';
+    drag.id=null;
+}
+function jump(index) {
+    dismissDialogs();
+    cancelInput();
+    view={...zones[index],turn:0};
+    stride=0;walking=false;
+    body.classList.toggle('exploring',index!==0);
+    if(!reduced && canvas.animate) canvas.animate([{opacity:.55},{opacity:1}],{duration:225,easing:'ease-out'});
+    canvas.focus({preventScroll:true});
+    locate();invalidate();
+}
+function controlsOpen(){return !!document.querySelector('dialog[open]');}
+function dismissDialogs(){
+    for(const box of document.querySelectorAll('dialog[open]'))box.close();
+}
+function showPanel(id){
+    const dialog=$(id);
+    if(dialog.open) {dialog.close();return;}
+    if(locked) document.exitPointerLock();
+    dismissDialogs();
+    cancelInput();locate();dialog.showModal();
+}
+function notify(s,duration=2100) {
+    clearTimeout(dismiss);
+    $('notice').textContent=s;
+    $('notice').hidden=false;
+    dismiss=setTimeout(()=>$('notice').hidden=true,duration);
+}
+function animateFrame() {
+    if(ready&&!framePending&&!document.hidden) {
+        framePending=true;
+        requestAnimationFrame(frame);
+    }
+}
+function invalidate(){ dirty=true;animateFrame(); }
+function explore(){body.classList.add('exploring');}
+function down(which,now){
+    if(keys.has(which))return 1;
+    return now-(pressed.get(which)??-1e5)<67?1:0;
+}
+function frame(now) {
+    framePending=false;
+    if(!ready||document.hidden) return;
+    let dt=last?limit((now-last)/1000,.001,.056):1/60;
+    const elapsed=now-last;
+    last=now;
+    let changed=false,keep=false;
+    if(!controlsOpen()){
+        const side=down('right',now)-down('left',now)+stick.x;
+        const forward=down('forward',now)-down('back',now)-stick.y;
+        const l=Math.max(1,Math.hypot(side,forward));
+        const yaw=down('turnRight',now)-down('turnLeft',now);
+        const pitch=down('lookUp',now)-down('lookDown',now);
+        if(yaw||pitch){
+            view.yaw+=yaw*dt*1.82;
+            view.pitch=limit(view.pitch+pitch*dt*1.45,-1.442,1.405);
+            keep=changed=true;
+        }
+        const cs=Math.cos(view.yaw),sn=Math.sin(view.yaw);
+        const speed=(down('fast',now)?3.08:1.68)/l;
+        const tx=(side*cs+forward*sn)*speed;
+        const ty=(-side*sn+forward*cs)*speed;
+        const k=reduced?1:1-Math.exp(-dt*20);
+        dx=lerp(dx,tx,k);dy=lerp(dy,ty,k);
+        if(Math.abs(dx)+Math.abs(dy)<.003) dx=dy=0;
+        const travel=wheel*(1-Math.exp(-dt*14));
+        wheel-=travel;
+        if(Math.abs(wheel)<.001) wheel=0;
+        if(dx||dy||travel) {
+            walking=true;
+            const x=view.x,y=view.y;
+            advance(dx*dt+sn*travel,dy*dt+cs*travel);
+            let distance=Math.hypot(view.x-x,view.y-y);
+            stride+=distance*8.15;
+            motion=lerp(motion,limit(distance/(1.68*dt),0,1),k);
+            keep=true;
+            if(distance>.00001) changed=true;
+        }else if(motion>.001) {
+            motion*=1-k;keep=changed=true;
+        }
+        if(walking) {
+            if(view.shift>0){
+                const nextShift=reduced||view.shift<.005 ? 0 : view.shift*Math.exp(-dt*7);
+                const ratio=canvas.width/canvas.height;
+                const tanX=Math.min(.847458,Math.max(.49,ratio*.82));
+                const tilt=Math.atan(Math.min(.2,.0605*ratio)*tanX/ratio);
+                view.pitch=limit(view.pitch-(view.shift-nextShift)*tilt,-1.442,1.405);
+                view.shift=nextShift;
+                changed=keep=true;
+            }
+            const height=1.562+(reduced?0:Math.sin(stride)*.009*motion);
+            if(Math.abs(height-view.z)>.00022){
+                view.z=lerp(view.z,height,reduced?1:1-Math.exp(-dt*5.7));
+                changed=keep=true;
+            }
+        }
+    }
+    if(changed || dirty) {
+        if(keep && elapsed>29 && elapsed<140 && frameScale>.66) lowFrames++;
+        if(lowFrames>12) {
+            lowFrames=0;
+            frameScale=Math.max(.65,frameScale*.8);
+            renderer.resize(frameScale);
+        }
+        locate();
+        renderer.draw(view);
+        dirty=false;
+    }
+    if(keep) {
+        animateFrame();
+    }else{
+        last=0;
+        if(frameScale!==1) {
+            clearTimeout(settled);
+            settled=setTimeout(()=>{
+                if(!framePending) {frameScale=1;lowFrames=0;renderer.resize(1);invalidate();}
+            },165);
+        }
+    }
+}
+
+const keymap={
+    z:'forward',w:'forward',arrowup:'forward',
+    s:'back',arrowdown:'back',q:'left',a:'left',d:'right',
+    arrowleft:'turnLeft',arrowright:'turnRight',shift:'fast',
+    pageup:'lookUp',pagedown:'lookDown'
+};
+function keyName(ev){
+    return keymap[ev.key.toLowerCase()]||keymap[ev.code.replace(/^Key/,'').toLowerCase()];
+}
+window.addEventListener('keydown',e=>{
+    if(!ready||e.altKey||e.ctrlKey||e.metaKey) return;
+    const key=e.key.toLowerCase();
+    if(key==='escape'&&controlsOpen())return;
+    if(!e.repeat&&key==='m'){e.preventDefault();showPanel('plan');return;}
+    if(!e.repeat&&(key==='h'||key==='?')){e.preventDefault();showPanel('help');return;}
+    if(controlsOpen())return;
+    if(!e.repeat&&key==='r'){e.preventDefault();jump(0);return;}
+    if(!e.repeat&&key==='f'){e.preventDefault();fullscreen();return;}
+    const value=keyName(e);
+    if(!value) return;
+    e.preventDefault();
+    if(!keys.has(value))pressed.set(value,performance.now());
+    keys.add(value);explore();animateFrame();
+});
+window.addEventListener('keyup',e=>{
+    const act=keyName(e);
+    if(act) {keys.delete(act);animateFrame();}
+});
+window.addEventListener('blur',cancelInput);
+document.addEventListener('visibilitychange',()=>{
+    cancelInput();last=0;
+    if(!document.hidden){framePending=false;invalidate();}
+});
+
+function look(x,y,sensitivity) {
+    if(!ready||controlsOpen())return;
+    view.yaw+=x*sensitivity;
+    view.pitch=limit(view.pitch-y*sensitivity,-1.442,1.405);
+    explore();invalidate();
+}
+function fallbackLook(){
+    if(lookOnly)return;
+    lookOnly=true;
+    $('mouseCapture').hidden=true;
+    notify('Maintiens le clic et glisse pour regarder autour de toi.');
+}
+canvas.addEventListener('pointerdown',e=>{
+    if(!ready||e.button!==0||locked||controlsOpen())return;
+    if(drag.id!==null)return;
+    canvas.focus({preventScroll:true});
+    if(e.pointerType==='touch') body.classList.add('touch');
+    drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY;drag.distance=0;
+    canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+    if(locked||e.pointerId!==drag.id)return;
+    const x=e.clientX-drag.x,y=e.clientY-drag.y;
+    drag.x=e.clientX;drag.y=e.clientY;
+    drag.distance+=Math.hypot(x,y);
+    if(drag.distance>2) look(x,y,e.pointerType==='touch'?2.08/Math.min(700,Math.max(340,innerWidth)):.00385);
+});
+canvas.addEventListener('pointerup',e=>{
+    if(e.pointerId!==drag.id)return;
+    drag.id=null;
+    if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+    if(drag.distance<4 && e.pointerType==='mouse' && !lookOnly && !locked) {
+        try {
+            if(!canvas.requestPointerLock)return fallbackLook();
+            const p=canvas.requestPointerLock();
+            if(p?.catch)p.catch(fallbackLook);
+        }catch{fallbackLook();}
+    }
+});
+canvas.addEventListener('pointercancel',()=>drag.id=null);
+canvas.addEventListener('lostpointercapture',()=>drag.id=null);
+document.addEventListener('pointerlockerror',fallbackLook);
+document.addEventListener('pointerlockchange',()=>{
+    locked=document.pointerLockElement===canvas;
+    body.classList.toggle('locked',locked);
+    cancelInput();
+    if(locked) {explore();notify('Échap pour libérer la souris');}
+    else $('notice').hidden=true;
+});
+document.addEventListener('mousemove',e=>{
+    if(locked&&Math.abs(e.movementX)<600&&Math.abs(e.movementY)<600) look(e.movementX,e.movementY,.00225);
+});
+canvas.addEventListener('wheel',e=>{
+    if(!ready||controlsOpen()||e.ctrlKey)return;
+    e.preventDefault();
+    wheel=limit(wheel-e.deltaY*(e.deltaMode===0?.0035:.075),-1.6,1.6);
+    explore();animateFrame();
+},{passive:false});
+function joystick(e){
+    if(stick.id!==e.pointerId)return;
+    const r=$('stick').getBoundingClientRect();
+    const x=(e.clientX-r.left-r.width/2)/(r.width*.34);
+    const y=(e.clientY-r.top-r.height/2)/(r.height*.34);
+    const l=Math.max(1,Math.hypot(x,y));
+    stick.x=x/l;stick.y=y/l;
+    $('knob').style.transform=`translate(${stick.x*r.width*.317}px,${stick.y*r.height*.317}px)`;
+    explore();animateFrame();
+}
+$('stick').addEventListener('pointerdown',e=>{
+    if(stick.id!==null)return;
+    stick.id=e.pointerId;
+    $('stick').setPointerCapture(e.pointerId);
+    joystick(e);
+});
+$('stick').addEventListener('pointermove',joystick);
+for(const name of ['pointerup','pointercancel','lostpointercapture']){
+    $('stick').addEventListener(name,e=>{
+        if(stick.id!==e.pointerId)return;
+        stick.id=null;stick.x=stick.y=0;
+        $('knob').style.transform='';animateFrame();
+    });
+}
+if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<880) body.classList.add('touch');
+async function fullscreen(){
+    try {
+        if(document.fullscreenElement) await document.exitFullscreen();
+        else if(document.fullscreenEnabled) await document.documentElement.requestFullscreen();
+        else notify('Le plein écran est désactivé dans cette fenêtre.');
+    } catch { notify('Le plein écran est indisponible dans cette fenêtre.'); }
+}
+function resize(){
+    if(ready) { renderer.resize(frameScale);invalidate(); }
+}
+window.addEventListener('resize',resize);
+document.addEventListener('fullscreenchange',()=>{
+    const f=!!document.fullscreenElement;
+    $('full').title=f?'Quitter le plein écran (F)':'Plein écran (F)';
+    $('full').setAttribute('aria-label',f?'Quitter le plein écran':'Plein écran');
+    $('fullIcon').setAttribute('href',f?'#reduce-icon':'#expand-icon');
+    resize();
+});
+if(!document.fullscreenEnabled){$('full').hidden=true;$('fullDiv').hidden=true;}
+$('full').onclick=fullscreen;
+$('reset').onclick=()=>jump(0);
+$('helpButton').onclick=()=>showPanel('help');
+$('mapButton').onclick=()=>showPanel('plan');
+$('share').hidden=!SITE;
+$('linkText').value=SITE;
+$('linkText').onclick=()=>$('linkText').select();
+function showLink(){
+    if(!$('linkDialog').open) showPanel('linkDialog');
+    $('linkText').select();
+}
+async function copyLink(){
+    try {
+        await navigator.clipboard.writeText(SITE);
+        dismissDialogs();notify('Lien de la visite copié');
+    }catch{
+        showLink();
+        $('copyLink').hidden=true;
+    }
+}
+$('copyLink').onclick=copyLink;
+$('share').onclick=async()=>{
+    if(body.classList.contains('touch')&&navigator.share){
+        try {
+            await navigator.share({title:document.title,url:SITE});
+            return;
+        }catch(e){if(e.name==='AbortError')return;}
+    }
+    await copyLink();
+};
+$('again').onclick=()=>location.reload();
+document.querySelectorAll('dialog').forEach(el=>{
+    el.querySelector('.close').onclick=()=>el.close();
+    el.addEventListener('click',e=>{
+        if(e.target===el){
+            const b=el.getBoundingClientRect();
+            if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close();
+        }
+    });
+    el.addEventListener('close',()=>canvas.focus({preventScroll:true}));
+});
+zones.forEach((zone,i)=>{
+    const btn=document.createElement('button');
+    btn.className='entry';
+    btn.innerHTML=`<span class="no">${i+1}</span>${zone.name}`;
+    btn.onclick=()=>jump(i);
+    $('destinations').append(btn);
+    const pin=document.createElementNS('http://www.w3.org/2000/svg','g');
+    pin.setAttribute('class','pin');
+    pin.setAttribute('transform',`translate(${zone.x} ${-zone.y})`);
+    pin.innerHTML=`<circle r=".337"/><text y="-.017">${i+1}</text>`;
+    pin.addEventListener('click',()=>jump(i));
+    $('pins').append(pin);
+});
+// Plusieurs navigateurs ignorent le premier clic synthétique après un geste à deux doigts.
+// Valider sur la fin d'un toucher bref sur une commande, sans intercepter les glissements.
+const touches=new Map();
+document.addEventListener('touchstart',e=>{
+    const el=e.target.closest('button,.pin');
+    if(el) for(const t of e.changedTouches) touches.set(t.identifier,{x:t.clientX,y:t.clientY,el});
+},{passive:true});
+document.addEventListener('touchcancel',()=>touches.clear(),{passive:true});
+document.addEventListener('touchend',e=>{
+    for(const t of e.changedTouches){
+        const start=touches.get(t.identifier);
+        touches.delete(t.identifier);
+        if(!start||!e.cancelable||Math.hypot(start.x-t.clientX,start.y-t.clientY)>14)continue;
+        const el=document.elementFromPoint(t.clientX,t.clientY)?.closest('button,.pin');
+        if(el!==start.el)continue;
+        e.preventDefault();
+        if(el instanceof HTMLButtonElement) el.click();
+        else el.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    }
+},{passive:false});
+canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();
+    ready=false;cancelInput();body.classList.remove('ready');
+    $('cover').hidden=false;
+    $('loading').hidden=true;$('error').hidden=false;
+    $('reason').textContent='La connexion à la carte graphique a été interrompue.';
+});
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
+function progress(n){$('bar').style.transform=`scaleX(${n})`;}
+async function downloadScene(){
+    const response=await fetch(FILE.url,{credentials:'omit'});
+    if(!response.ok) throw Error(`Chargement : ${response.status}`);
+    const bytes=new Uint8Array(FILE.size);
+    let offset=0;
+    if(response.body?.getReader){
+        const reader=response.body.getReader();
+        while(true){
+            const {done,value}=await reader.read();
+            if(done)break;
+            bytes.set(value,offset);offset+=value.byteLength;
+            progress(.04+.65*offset/FILE.size);
+        }
+    }else{
+        const raw=await response.arrayBuffer();
+        bytes.set(new Uint8Array(raw));
+        offset=raw.byteLength;
+    }
+    if(offset!==FILE.size) throw Error('Téléchargement incomplet');
+    for(const [key,[a,b]] of Object.entries(FILE.slices)){
+        const part=bytes.subarray(a,b);
+        if(key==='mesh')DATA=part;
+        else if(key==='lut')LUT=part;
+        else MAPS[key]=part;
+    }
+}
+(async()=>{
+    let loading=!!FILE;
+    try {
+        if(FILE) await downloadScene();
+        loading=false;
+        renderer=await createRenderer(canvas,n=>progress(FILE ? .69+.31*n : n));
+        DATA=LUT=null;MAPS={};
+        ready=true;
+        locate();
+        renderer.draw(view);
+        $('bar').style.transform='scaleX(1)';
+        requestAnimationFrame(()=>{
+            body.classList.add('ready');
+            canvas.focus({preventScroll:true});
+            setTimeout(()=>$('cover').hidden=true,420);
+        });
+    }catch(error){
+        console.error(error);
+        if(loading) $('reason').textContent='Le téléchargement de la salle a été interrompu. Vérifie ta connexion et réessaie.';
+        $('loading').hidden=true;$('error').hidden=false;
+    }
+})();
+
+</script>
+</body>
+</html>
